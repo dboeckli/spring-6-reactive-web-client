@@ -1,5 +1,13 @@
 # spring-6-reactive-web-client
 
+[![Maven Build](https://github.com/dboeckli/spring-6-reactive-web-client/actions/workflows/maven-build.yml/badge.svg)](https://github.com/dboeckli/spring-6-reactive-web-client/actions/workflows/maven-build.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=dboeckli_spring-6-reactive-web-client&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=dboeckli_spring-6-reactive-web-client)
+[![Coverage](https://sonarcloud.io/api/project_badges/measure?project=dboeckli_spring-6-reactive-web-client&metric=coverage)](https://sonarcloud.io/summary/new_code?id=dboeckli_spring-6-reactive-web-client)
+[![Maintainability Rating](https://sonarcloud.io/api/project_badges/measure?project=dboeckli_spring-6-reactive-web-client&metric=sqale_rating)](https://sonarcloud.io/summary/new_code?id=dboeckli_spring-6-reactive-web-client)
+[![Reliability Rating](https://sonarcloud.io/api/project_badges/measure?project=dboeckli_spring-6-reactive-web-client&metric=reliability_rating)](https://sonarcloud.io/summary/new_code?id=dboeckli_spring-6-reactive-web-client)
+[![Security Rating](https://sonarcloud.io/api/project_badges/measure?project=dboeckli_spring-6-reactive-web-client&metric=security_rating)](https://sonarcloud.io/summary/new_code?id=dboeckli_spring-6-reactive-web-client)
+
 This project is a reactive web client built with Spring Boot 4 and Spring Framework 6. It serves a
 Thymeleaf UI and uses the non-blocking `WebClient` to consume the `spring-6-reactive-mongo` backend,
 showcasing asynchronous, stream-based access to MongoDB data.
@@ -80,15 +88,13 @@ repo, starts opencode, and connects the IntelliJ MCP server.
 Allow the kit source (GitHub without cloning):
 
 ```powershell
-sbx settings set kit.allowedSources --% "[\"docker.io/\",\"codeberg.org/dboeckli/\"]"
+sbx settings set kit.allowedSources --% "[\"docker.io/\",\"github.com/dboeckli/\",\"codeberg.org/dboeckli/\"]"
 ```
 
 Start a new sandbox:
 
 ```powershell
-sbx run opencode `
-    --kit "git+https://codeberg.org/dboeckli/opencode-sandbox-kit.git#dir=opencode-agent" `
-    --template docker.cloudsmith.io/dboeckli/sbx/sbx-opencode-tooling:latest `
+sbx run docker.io/domboeckli/sbx-opencode:latest `
     --skills=off `
     --static-mcp idea,k8s,docker `
     . `
@@ -216,3 +222,7 @@ kubectl run busybox-test --rm -it --image=busybox:1.36 --namespace=spring-6-reac
 
 You can use the actuator rest call to verify via port 30087
 
+## Credits
+
+Many thanks to **John Thompson** ([@springframeworkguru](https://github.com/springframeworkguru), [springframework.guru](https://springframework.guru))
+for his excellent Spring Framework / Spring Boot courses on Udemy.
