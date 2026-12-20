@@ -12,7 +12,7 @@ on:
   pull_request:
     branches: [ "main", "master" ]
   schedule:
-    - cron: '5 17 * * *'
+    - cron: '5 3 2-31/2 * *' # every 2 days at 03:05 UTC (even days, off-peak)
 jobs:
 
   setup:
