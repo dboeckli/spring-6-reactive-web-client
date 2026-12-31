@@ -38,6 +38,9 @@ spec:
             - name: JAVA_TIMEZONE
               value: "{{ .Values.global.timezone }}"
 
+            - name: SPRING_DOCKER_COMPOSE_ENABLED
+              value: "false"
+
             - name: SECURITY_AUTH_SERVER_HEALTH_URL
               value: "http://{{ default (printf "%s-spring-6-auth-server.%s.svc.cluster.local" .Release.Name .Release.Namespace) .Values.authServer.serviceFQDN }}:{{ .Values.authServer.port }}"
 

@@ -107,6 +107,27 @@ Apply the kit to an existing sandbox (restarts the sandbox, VM state is kept):
 sbx kit add opencode-spring-6-reactive-web-client "git+https://codeberg.org/dboeckli/opencode-sandbox-kit.git#dir=opencode-agent"
 ```
 
+## Tests
+
+Docker is required for integration tests. Run all checks with:
+
+```bash
+./mvnw clean verify
+```
+
+- `*Test` (Surefire) are unit tests without containers.
+- `*IT` (Failsafe) use Testcontainers `ComposeContainer` on `compose.yaml` via the shared
+  `ComposeTestSupport` (project-specific compose project name, dynamically reserved host ports,
+  clean `compose down -v`). `Spring6ReactiveWebClientApplicationIT` starts the full stack
+  (`mongodb`, `auth-server`, `reactive-mongo`, `gateway`, `busybox`); the other ITs only start the
+  services they need (`AuthServerHealthIndicatorIT`, `RestReactiveMongoHealthIndicatorIT`,
+  `BeerWebControllerIT`, `BeerListPageIT`).
+- `BeerClientImplWithTestContainerIT` uses its own Testcontainers `GenericContainer` setup.
+- No test or test profile uses `spring.docker.compose.*`. `compose.yaml` host ports default to
+  `9000`/`8083`/`8080`/`27017` and can be overridden via `AUTH_SERVER_HOST_PORT`,
+  `REACTIVE_MONGO_HOST_PORT`, `GATEWAY_HOST_PORT`, `MONGODB_HOST_PORT`.
+- The Helm deployment sets `SPRING_DOCKER_COMPOSE_ENABLED=false`.
+
 ## Kubernetes
 
 To run maven filtering for destination target/k8s and destination target/helm run:

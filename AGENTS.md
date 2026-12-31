@@ -43,9 +43,14 @@ is needed here. On a normal host (Windows/CI) this does not apply either.
 
 - Naming matters: `*Test` = unit (surefire), `*IT` = integration (failsafe). A `*Test` class will
   not run during `verify`'s failsafe phase and vice versa.
-- ITs that need the running stack use `compose.yaml` (mongodb, auth-server, reactive-mongo, gateway).
+- ITs that need the running stack use Testcontainers `ComposeContainer` on `compose.yaml` via
+  `ComposeTestSupport` (per-test compose project name, dynamically reserved host ports, clean
+  `compose down -v`). `Spring6ReactiveWebClientApplicationIT` starts the full stack (mongodb,
+  auth-server, reactive-mongo, gateway, busybox); other ITs use `.withServices(...)` for only the
+  services they need. No test or test profile uses `spring.docker.compose.*`.
+- `BeerListPageIT` needs Chrome/Chromedriver (Selenium); `WebJarIntegrationIT` needs no containers.
 - `BeerClientImplWithTestContainerIT` uses **Testcontainers with multiple containers**
-  (`mongo:8.3.8`, `domboeckli/spring-6-auth-server:0.0.11-snapshot`,
+  (`mongo:9.0.9`, `domboeckli/spring-6-auth-server:0.0.11-snapshot`,
   `domboeckli/spring-6-reactive-mongo:0.0.1-snapshot`, `domboeckli/spring-6-gateway:0.0.3-snapshot`);
   `verify` therefore needs **Docker**.
 - A custom `TestClassOrderer` sorts test classes and `LocaleExtension` is auto-registered to force
@@ -63,8 +68,11 @@ is needed here. On a normal host (Windows/CI) this does not apply either.
 
 ## Running locally
 
-- Default profile auto-starts `compose.yaml` (mongodb + auth-server + reactive-mongo + gateway)
-  via spring-boot-docker-compose. Auth-server must be reachable on `:9000`.
+- Default profile auto-starts `compose.yaml` (mongodb + auth-server + reactive-mongo + gateway +
+  busybox) via spring-boot-docker-compose (skipped in tests via
+  `spring.docker.compose.skip.in-tests: true`). Auth-server must be reachable on `:9000`; host
+  ports can be overridden via `AUTH_SERVER_HOST_PORT`, `REACTIVE_MONGO_HOST_PORT`,
+  `GATEWAY_HOST_PORT`, `MONGODB_HOST_PORT`. Helm sets `SPRING_DOCKER_COMPOSE_ENABLED=false`.
 - Manual API testing: IntelliJ HTTP files in `restRequests/`.
 
 ## Deploy / CI
