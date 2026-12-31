@@ -12,7 +12,6 @@ backend and is secured via the OAuth2 `spring-6-auth-server`.
 - Unit tests only: `./mvnw test`. Single test: `./mvnw test -Dtest=BeerWebControllerTest#methodName`.
 - `./mvnw clean install` additionally builds the Docker image and packages the Helm chart into
   `target/helm/repo/`. Skip the Docker build with `-Dskip.docker.build=true`.
-- `-Dskip.start.stop.springboot=true` skips the in-build app boot (spring-boot:start/stop).
 - Start locally: `./mvnw spring-boot:run` (app on `:8087`, needs `compose.yaml` services).
 
 After changing code, always verify: run the relevant Maven goal above and report its output
