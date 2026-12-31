@@ -67,13 +67,27 @@ public final class ComposeTestSupport {
                 + mappedComposePort(composeContainer, serviceName, servicePort);
     }
 
-    public static void registerApplicationProperties(DynamicPropertyRegistry registry,
+    public static void registerAuthServerProperties(DynamicPropertyRegistry registry,
             ComposeContainer composeContainer) {
         registry.add("security.auth-server-health-url",
                 () -> serviceUrl(composeContainer, AUTH_SERVER_SERVICE, AUTH_SERVER_PORT));
         registry.add("spring.security.oauth2.client.provider.springauth.token-uri",
                 () -> serviceUrl(composeContainer, AUTH_SERVER_SERVICE, AUTH_SERVER_PORT) + "/oauth2/token");
+    }
+
+    public static void registerReactiveMongoUrl(DynamicPropertyRegistry registry, ComposeContainer composeContainer) {
+        registry.add("webclient.reactive-mongo-url",
+                () -> serviceUrl(composeContainer, REACTIVE_MONGO_SERVICE, REACTIVE_MONGO_PORT));
+    }
+
+    public static void registerGatewayUrl(DynamicPropertyRegistry registry, ComposeContainer composeContainer) {
         registry.add("webclient.reactive-mongo-url", () -> serviceUrl(composeContainer, GATEWAY_SERVICE, GATEWAY_PORT));
+    }
+
+    public static void registerApplicationProperties(DynamicPropertyRegistry registry,
+            ComposeContainer composeContainer) {
+        registerAuthServerProperties(registry, composeContainer);
+        registerGatewayUrl(registry, composeContainer);
     }
 
     private static Map<String, Integer> reserveHostPorts() {
