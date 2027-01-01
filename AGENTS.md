@@ -48,7 +48,8 @@ is needed here. On a normal host (Windows/CI) this does not apply either.
   `compose down -v`). `Spring6ReactiveWebClientApplicationIT` starts the full stack (mongodb,
   auth-server, reactive-mongo, gateway, busybox); other ITs use `.withServices(...)` for only the
   services they need. No test or test profile uses `spring.docker.compose.*`.
-- `BeerListPageIT` needs Chrome/Chromedriver (Selenium); `WebJarIntegrationIT` needs no containers.
+- `BeerListPageIT` needs Chrome/Chromedriver (Selenium); `WebJarTest` is a container-less unit test
+  (profile `test`, runs in surefire) that checks WebJar resolution.
 - `BeerClientImplWithTestContainerIT` uses **Testcontainers with multiple containers**
   (`mongo:9.0.9`, `domboeckli/spring-6-auth-server:0.0.11-snapshot`,
   `domboeckli/spring-6-reactive-mongo:0.0.1-snapshot`, `domboeckli/spring-6-gateway:0.0.3-snapshot`);
