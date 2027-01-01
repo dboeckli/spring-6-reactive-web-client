@@ -465,8 +465,8 @@ class BeerClientImplWithTestContainerIT {
 
         await().untilTrue(atomicBoolean);
 
-        WebClientResponseException ex = assertThrows(WebClientResponseException.class,
-                () -> beerClient.getBeerById(beerToDelete.get().getId()).block());
+        Mono<BeerDto> deletedBeer = beerClient.getBeerById(beerToDelete.get().getId());
+        WebClientResponseException ex = assertThrows(WebClientResponseException.class, deletedBeer::block);
         log.info("### Beer successful: " + ex.getMessage());
         assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
     }
