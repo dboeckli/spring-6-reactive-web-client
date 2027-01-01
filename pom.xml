@@ -68,6 +68,7 @@
     <sonar.dynamicAnalysis>reuseReports</sonar.dynamicAnalysis>
     <sonar.language>java</sonar.language>
     <sonar.scm.provider>git</sonar.scm.provider>
+    <sonar.sources>src/main/java,src/main/resources</sonar.sources>
     <jacoco.version>0.8.16</jacoco.version>
   </properties>
 
