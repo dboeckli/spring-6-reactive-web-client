@@ -3,7 +3,6 @@ package guru.springframework.spring6reactivewebclient;
 import guru.springframework.spring6reactivewebclient.client.BeerClient;
 import guru.springframework.spring6reactivewebclient.dto.BeerDto;
 import guru.springframework.spring6reactivewebclient.test.config.ComposeTestSupport;
-import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -32,7 +31,6 @@ import static org.junit.jupiter.api.Assertions.fail;
 @ActiveProfiles("it")
 @Testcontainers
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
-@Slf4j
 class Spring6ReactiveWebClientApplicationIT {
 
     private static final Duration STARTUP_TIMEOUT = Duration.ofMinutes(5);
