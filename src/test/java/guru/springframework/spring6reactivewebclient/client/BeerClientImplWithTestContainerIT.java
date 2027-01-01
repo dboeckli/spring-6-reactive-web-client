@@ -465,15 +465,10 @@ class BeerClientImplWithTestContainerIT {
 
         await().untilTrue(atomicBoolean);
 
-        try {
-            beerClient.getBeerById(beerToDelete.get().getId()).block();
-            fail("Beer not deleted");
-        }
-        catch (WebClientResponseException ex) {
-            log.info("### Beer successful: " + ex.getMessage());
-            assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
-            assertTrue(true);
-        }
+        WebClientResponseException ex = assertThrows(WebClientResponseException.class,
+                () -> beerClient.getBeerById(beerToDelete.get().getId()).block());
+        log.info("### Beer successful: " + ex.getMessage());
+        assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
     }
 
 }
