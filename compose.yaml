@@ -6,31 +6,29 @@ services:
       - 'MONGO_INITDB_ROOT_USERNAME=root'
       - 'MONGO_INITDB_ROOT_PASSWORD=secret'
     ports:
-      - '27017:27017'
+      - '${MONGODB_HOST_PORT:-27017}:27017'
     expose:
       - 27017
     healthcheck:
       test: [ "CMD", "mongosh", "--eval", "db.adminCommand('ping')" ]
-      interval: 10s
+      interval: 2s
       timeout: 5s
-      retries: 5
-      start_period: 40s
-      
+      retries: 30
+      start_period: 10s
+
   auth-server:
-    container_name: auth-server
     image: domboeckli/spring-6-auth-server:0.0.11-snapshot
     ports:
-      - "9000:9000"
+      - "${AUTH_SERVER_HOST_PORT:-9000}:9000"
     expose:
       - 9000
     environment:
       SPRING_SECURITY_OAUTH2_AUTHORIZATION_SERVER_ISSUER: http://auth-server:9000
-      
+
   reactive-mongo:
-    container_name: reactive-mongo
     image: domboeckli/spring-6-reactive-mongo:0.0.1-snapshot
     ports:
-      - "8083:8083"
+      - "${REACTIVE_MONGO_HOST_PORT:-8083}:8083"
     expose:
       - 8083
     environment:
@@ -52,12 +50,11 @@ services:
         required: true 
         
   gateway:
-    container_name: gateway
     image: domboeckli/spring-6-gateway:0.0.3-snapshot
     expose:
       - 8080
     ports:
-      - "8080:8080"
+      - "${GATEWAY_HOST_PORT:-8080}:8080"
     environment:
       SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://auth-server:9000
       SERVER_PORT: 8080
@@ -90,7 +87,6 @@ services:
           
   busybox:
     image: busybox:1.38.0
-    container_name: busybox
     depends_on:
       auth-server:
         condition: service_started
@@ -109,9 +105,9 @@ services:
             wget -qO- http://reactive-mongo:8083/actuator/health/readiness | grep -q '\"status\":\"UP\"' &&
             wget -qO- http://gateway:8080/actuator/health/readiness | grep -q '\"status\":\"UP\"'
           " ]
-      interval: 10s
-      timeout: 5s
-      retries: 5
+      interval: 5s
+      timeout: 10s
+      retries: 30
     command: >
       /bin/sh -c '
       while true; do

@@ -27,7 +27,8 @@ public class AuthServerHealthIndicator implements ReactiveHealthIndicator {
 
     @Override
     public Mono<Health> health() {
-        return checkAuthServerHealth().map(status -> status ? Health.up().build() : Health.down().build())
+        return checkAuthServerHealth()
+            .map(status -> Boolean.TRUE.equals(status) ? Health.up().build() : Health.down().build())
             .doOnNext(health -> {
                 boolean isUp = health.getStatus().equals(Health.up().build().getStatus());
 

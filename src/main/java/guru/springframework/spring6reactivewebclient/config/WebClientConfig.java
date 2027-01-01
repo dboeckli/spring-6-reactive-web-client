@@ -29,7 +29,6 @@ public class WebClientConfig implements WebClientCustomizer {
                 authorizedClientManager);
         oauth.setDefaultClientRegistrationId(clientRegistrationId);
         webClientBuilder.baseUrl(rootUrl).filter(oauth);
-        // webClientBuilder.filter(oauth).filter(logbookExchangeFilterFunction).baseUrl(rootUrl);
     }
 
 }

@@ -87,6 +87,8 @@ spring:
       enabled: true
       stop:
         command: down
+      skip:
+        in-tests: true
 
   security:
     oauth2:
@@ -107,6 +109,7 @@ security:
 
 webclient:
   reactive-mongo-url: http://localhost:8083
+  beer-path: /api/v3/beer
 
 logging:
   level:

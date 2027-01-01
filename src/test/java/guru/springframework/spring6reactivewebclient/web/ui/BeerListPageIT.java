@@ -1,6 +1,7 @@
 package guru.springframework.spring6reactivewebclient.web.ui;
 
 import guru.springframework.spring6reactivewebclient.client.BeerClient;
+import guru.springframework.spring6reactivewebclient.test.config.ComposeTestSupport;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.*;
 import org.openqa.selenium.By;
@@ -17,6 +18,12 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import org.testcontainers.containers.ComposeContainer;
+import org.testcontainers.containers.wait.strategy.Wait;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
 
 import java.time.Duration;
 import java.util.List;
@@ -28,9 +35,31 @@ import static org.junit.jupiter.api.Assertions.*;
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("it")
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
+@Testcontainers
 @Slf4j
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 class BeerListPageIT {
+
+    @Container
+    static final ComposeContainer COMPOSE_CONTAINER = ComposeTestSupport
+        .composeContainer(BeerListPageIT.class, ComposeTestSupport.AUTH_SERVER_SERVICE,
+                ComposeTestSupport.MONGODB_SERVICE, ComposeTestSupport.REACTIVE_MONGO_SERVICE)
+        .withExposedService(ComposeTestSupport.AUTH_SERVER_SERVICE, ComposeTestSupport.AUTH_SERVER_PORT,
+                Wait.forHttp("/actuator/health/readiness")
+                    .forPort(ComposeTestSupport.AUTH_SERVER_PORT)
+                    .forStatusCode(200)
+                    .withStartupTimeout(Duration.ofMinutes(5)))
+        .withExposedService(ComposeTestSupport.REACTIVE_MONGO_SERVICE, ComposeTestSupport.REACTIVE_MONGO_PORT,
+                Wait.forHttp("/actuator/health/readiness")
+                    .forPort(ComposeTestSupport.REACTIVE_MONGO_PORT)
+                    .forStatusCode(200)
+                    .withStartupTimeout(Duration.ofMinutes(5)));
+
+    @DynamicPropertySource
+    static void registerProperties(DynamicPropertyRegistry registry) {
+        ComposeTestSupport.registerAuthServerProperties(registry, COMPOSE_CONTAINER);
+        ComposeTestSupport.registerReactiveMongoUrl(registry, COMPOSE_CONTAINER);
+    }
 
     @LocalServerPort
     private int port;
@@ -43,14 +72,14 @@ class BeerListPageIT {
     }
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         ChromeOptions options = new ChromeOptions();
         options.addArguments("--headless"); // Run in headless mode
         webDriver = new ChromeDriver(options);
     }
 
     @AfterEach
-    public void tearDown() {
+    void tearDown() {
         if (webDriver != null) {
             webDriver.quit();
         }

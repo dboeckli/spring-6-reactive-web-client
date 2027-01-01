@@ -43,7 +43,6 @@
 
     <github.acions.build>false</github.acions.build>
     <skip.docker.publish>true</skip.docker.publish>
-    <skip.start.stop.springboot>false</skip.start.stop.springboot>
     <skip.docker.build>false</skip.docker.build>
 
     <docker.image.tag>development</docker.image.tag>
@@ -59,7 +58,7 @@
 
     <properties-maven-plugin.version>1.5.0</properties-maven-plugin.version>
     <exec-maven-plugin.version>3.8.0</exec-maven-plugin.version>
-    <merge-yaml-plugin.version>1.4</merge-yaml-plugin.version>
+    <merge-yaml-plugin.version>1.0.2</merge-yaml-plugin.version>
 
     <webjars-bootstrap.version>5.3.8</webjars-bootstrap.version>
 
@@ -544,8 +543,8 @@
       </plugin>
 
       <plugin>
-        <groupId>cd.connect.maven</groupId>
-        <artifactId>merge-yaml-plugin</artifactId>
+        <groupId>io.github.dboeckli</groupId>
+        <artifactId>merge-yaml-maven-plugin</artifactId>
         <version>${merge-yaml-plugin.version}</version>
         <configuration>
           <indentSize>2</indentSize>
@@ -582,27 +581,6 @@
               <finalYaml>${project.build.directory}/helm-charts/Chart.yaml</finalYaml>
               <flowStyle>BLOCK</flowStyle>
               <varSubstitution>MUSTACHE</varSubstitution>
-            </configuration>
-          </execution>
-        </executions>
-      </plugin>
-
-      <!-- we need a port to be able to start the local profile -->
-      <plugin>
-        <groupId>org.codehaus.mojo</groupId>
-        <artifactId>build-helper-maven-plugin</artifactId>
-        <executions>
-          <execution>
-            <id>reserve-tomcat-port</id>
-            <goals>
-              <goal>reserve-network-port</goal>
-            </goals>
-            <phase>process-resources</phase>
-            <configuration>
-              <portNames>
-                <portName>tomcat.http.port</portName>
-                <portName>jmx.server.port</portName>
-              </portNames>
             </configuration>
           </execution>
         </executions>
@@ -653,28 +631,6 @@
             <goals>
               <goal>build-info</goal>
             </goals>
-          </execution>
-
-          <execution>
-            <id>start-springboot-app</id>
-            <goals>
-              <goal>start</goal>
-              <goal>stop</goal>
-            </goals>
-            <configuration>
-              <skip>${skip.start.stop.springboot}</skip>
-              <wait>1000</wait>
-              <!-- 1000 milliseconds is default -->
-              <maxAttempts>240</maxAttempts>
-              <!-- 30 attempts is default, combined with wait it results to 30 sec. We wait 240 seconds. -->
-              <profiles>docker</profiles>
-              <arguments>
-                <argument>-Xmx1024m</argument>
-                <argument>--server.port=${tomcat.http.port}</argument>
-                <argument>--spring.cloud.kubernetes.enabled=false</argument>
-              </arguments>
-              <jmxPort>${jmx.server.port}</jmxPort>
-            </configuration>
           </execution>
 
           <execution>
